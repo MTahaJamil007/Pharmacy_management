@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# env files
+.env
+*.env
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# mongodb local data
+mongodb_data/
+
+# build folders
+dist/
+build/
+
+# OS/editor files
+.DS_Store
+.vscode/
+.idea/
+
