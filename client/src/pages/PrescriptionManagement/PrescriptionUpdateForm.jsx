@@ -4,68 +4,51 @@ import { toast } from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import SideBar from '../../components/SideBar';
 
+const emptyMed = () => ({ name: '', dosage: '', frequency: '', duration: '', units: '' });
+
 export default function PrescriptionUpdateForm() {
-
-  const { id } = useParams();
-  const navigate = useNavigate();
-
+    const { id } = useParams();
+    const navigate = useNavigate();
     const [prescriptionData, setPrescriptionData] = useState({
-        PrescriptionID: '',
-        firstName: '',
-        lastName: '',
-        age: '',
-        contactNo: '',
-        MedicationNames: '',
-        units: '',
-        notes: ''
+        PrescriptionID: '', firstName: '', lastName: '', age: '', contactNo: '', notes: '',
     });
+    const [medications, setMedications] = useState([emptyMed()]);
 
     useEffect(() => {
-      axios.get(`http://localhost:3000/api/prescription/get/${id}`)
-      .then(result => {
-          const prescription = result.data.prescription;
+        axios.get(`http://localhost:3000/api/prescription/get/${id}`)
+            .then(result => {
+                const p = result.data.prescription;
+                setPrescriptionData({ PrescriptionID: p.PrescriptionID, firstName: p.firstName, lastName: p.lastName, age: p.age, contactNo: p.contactNo, notes: p.notes || '' });
+                setMedications(p.medications && p.medications.length ? p.medications : [emptyMed()]);
+            })
+            .catch(err => console.log(err));
+    }, [id]);
 
-          //prescription.createdAt = prescription.createdAt.split('T')[0];
-          //prescription.expiredAt = prescription.expiredAt.split('T')[0];
-          setPrescriptionData(prescription);
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setPrescriptionData(prev => ({ ...prev, [name]: value }));
+    };
 
-          console.log(prescription);
-      })
-      .catch(err => console.log(err));
-  }, [id]);
+    const handleMedChange = (i, e) => {
+        const { name, value } = e.target;
+        setMedications(prev => prev.map((m, idx) => idx === i ? { ...m, [name]: value } : m));
+    };
 
-  const handleChange = (e) => {
-      const { name, value } = e.target;
-      setPrescriptionData(prevState => ({
-          ...prevState,
-          [name]: value
-      }));
-  };
+    const addMed = () => setMedications(prev => [...prev, emptyMed()]);
+    const removeMed = (i) => setMedications(prev => prev.filter((_, idx) => idx !== i));
 
-  const handleStatusChange = (e) => {
-      const { id } = e.target;
-      const newStatus = id === 'Active' ? 'Active' : 'Inactive';
-      setPrescriptionData(prevState => ({
-          ...prevState,
-          status: newStatus
-      }));
-  };
-
-  const handleSubmit = (e) => {
-      e.preventDefault();
-
-      axios.put(`http://localhost:3000/api/prescription/update/${id}`, prescriptionData)
-      .then(() => {
-          toast.success('Prescription updated successfully!');
-          setTimeout(() => {
-              navigate('/prescription-management');
-          });
-      })
-      .catch(error => {
-          toast.error('Prescription update failed!');
-          console.error('Error updating prescription:', error);
-      });
-  };
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        axios.put(`http://localhost:3000/api/prescription/update/${id}`, { ...prescriptionData, medications })
+            .then(() => {
+                toast.success('Prescription updated successfully!');
+                setTimeout(() => navigate('/prescription-management'));
+            })
+            .catch(err => {
+                toast.error('Prescription update failed!');
+                console.error(err);
+            });
+    };
 
     return (
         <div className='flex'>
@@ -73,54 +56,61 @@ export default function PrescriptionUpdateForm() {
             <div className='flex-1'>
                 <div className='bg-paleblue justify-between flex px-10 py-8'>
                     <h1 className='text-4xl font-bold text-blue'>Update Prescription Form</h1>
-                    <div className='flex gap-2'>
-                        <img className='w-12 h-12 border-2 border-white rounded-full' src="https://avatars.githubusercontent.com/u/130960790?s=96&v=4" alt="tania andrew" />
-                        <div className="flex w-full flex-col gap-0.5">
-                            <div className="flex items-center justify-between font-bold">
-                                <h1>Mohamed Shahmi</h1>
-                            </div>
-                            <p className='text-xs '>Prescription Manager</p>
-                        </div>
-                    </div>
                 </div>
-                <div className='p-10 bg-paleblue m-10 rounded-3xl max-w-4xl border-2 border-light-blue'>
-                    <form onSubmit={handleSubmit} className='flex flex-col sm:flex-row gap-10'>
-                        <div className='flex flex-col gap-1 flex-1'>
-                            <label className='font-semibold text-black'>Prescription ID</label>
-                            <input type="text" placeholder='Enter Prescription ID' id="PrescriptionID" name="PrescriptionID" value={prescriptionData.PrescriptionID} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2 mb-4' readOnly/>
-
-                            <label className='font-semibold text-black'>First Name</label>
-                            <input type="text" placeholder='Enter First Name' id="firstName" name="firstName" value={prescriptionData.firstName} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2 mb-4' />
-
-                            <label className='font-semibold text-black'>Last Name</label>
-                            <input type="text" placeholder='Enter Last Name' id="lastName" name="lastName" value={prescriptionData.lastName} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2 mb-4' />
-
-                            <label className='font-semibold text-black'>Age</label>
-                            <input type="text" placeholder='Enter Age' id="age" name="age" value={prescriptionData.age} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2 mb-4 ' />
-
-                            <label className='font-semibold text-black'>Contact Number</label>
-                            <input type="text" placeholder='Enter Contact Number' id="contactNo" name="contactNo" value={prescriptionData.contactNo} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2 mb-4' />
-
-                            
-                            <input type="submit" value="Submit" className='bg-light-blue hover:bg-blue font-semibold text-white p-3 rounded-lg w-full cursor-pointer'/>
+                <div className='p-10 bg-paleblue m-10 rounded-3xl max-w-5xl border-2 border-light-blue'>
+                    <form onSubmit={handleSubmit} className='flex flex-col gap-6'>
+                        <div className='grid grid-cols-2 gap-6'>
+                            <div className='flex flex-col gap-1'>
+                                <label className='font-semibold'>Prescription ID</label>
+                                <input type="text" name="PrescriptionID" value={prescriptionData.PrescriptionID} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2 bg-gray-100' readOnly />
+                            </div>
+                            <div className='flex flex-col gap-1'>
+                                <label className='font-semibold'>Age</label>
+                                <input type="number" name="age" value={prescriptionData.age} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2' />
+                            </div>
+                            <div className='flex flex-col gap-1'>
+                                <label className='font-semibold'>First Name</label>
+                                <input type="text" name="firstName" value={prescriptionData.firstName} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2' />
+                            </div>
+                            <div className='flex flex-col gap-1'>
+                                <label className='font-semibold'>Last Name</label>
+                                <input type="text" name="lastName" value={prescriptionData.lastName} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2' />
+                            </div>
+                            <div className='flex flex-col gap-1 col-span-2'>
+                                <label className='font-semibold'>Contact Number</label>
+                                <input type="text" name="contactNo" value={prescriptionData.contactNo} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2' />
+                            </div>
                         </div>
 
-                        <div className='flex flex-col gap-1 flex-1'>
-                        <label className='font-semibold text-black'>Medication Name</label>
-                            <input type="text" placeholder='Enter Medication Name' id="MedicationNames" name="MedicationNames" value={prescriptionData.MedicationNames} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2 mb-4 ' />
-
-
-                            <label className='font-semibold text-black'>Unites</label>
-                            <input type="text" placeholder='Enter unites' id="units" name="units" value={prescriptionData.units} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2 mb-4' />
-                            
-                            <label className='font-semibold text-black'>Notes</label>
-                            <textarea type="textarea" placeholder='Enter notes' id="notes" name="notes" value={prescriptionData.notes} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2 mb-4 ' />
-
+                        <div>
+                            <div className='flex items-center justify-between mb-2'>
+                                <label className='font-semibold text-lg'>Medications</label>
+                                <button type="button" onClick={addMed} className='text-sm bg-light-blue text-white px-3 py-1 rounded-lg'>+ Add</button>
+                            </div>
+                            {medications.map((med, i) => (
+                                <div key={i} className='grid grid-cols-5 gap-2 mb-3 p-3 border border-gray rounded-lg bg-white'>
+                                    <input type="text" name="name" placeholder='Name *' value={med.name} onChange={e => handleMedChange(i, e)} className='border rounded p-1 col-span-2' required />
+                                    <input type="text" name="dosage" placeholder='Dosage' value={med.dosage} onChange={e => handleMedChange(i, e)} className='border rounded p-1' />
+                                    <input type="text" name="frequency" placeholder='Frequency' value={med.frequency} onChange={e => handleMedChange(i, e)} className='border rounded p-1' />
+                                    <div className='flex gap-1'>
+                                        <input type="text" name="duration" placeholder='Duration' value={med.duration} onChange={e => handleMedChange(i, e)} className='border rounded p-1 flex-1' />
+                                        {medications.length > 1 && (
+                                            <button type="button" onClick={() => removeMed(i)} className='text-red-500 font-bold px-1'>×</button>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
+
+                        <div className='flex flex-col gap-1'>
+                            <label className='font-semibold'>Notes</label>
+                            <textarea name="notes" value={prescriptionData.notes} onChange={handleChange} className='border-2 border-gray outline-none rounded-md p-2' rows={3} />
+                        </div>
+
+                        <input type="submit" value="Update Prescription" className='bg-light-blue hover:bg-blue font-semibold text-white p-3 rounded-lg cursor-pointer' />
                     </form>
                 </div>
             </div>
-            
         </div>
     );
 }

@@ -1,0 +1,9 @@
+{
+  "name": "kmp-pharmacy",
+  "version": "1.0.0",
+  "scripts": {
+    "start:all": "node init && fuser -k 3000/tcp 5173/tcp 2>/dev/null; npx concurrently \"cd server && npm run dev\" \"cd client && npm run dev\"",
+    "ingest-kb": "cd server && npm run ingest-kb",
+    "seed": "cd server && npm run seed"
+  }
+}

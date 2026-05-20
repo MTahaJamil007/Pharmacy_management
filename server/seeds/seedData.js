@@ -1,4 +1,11 @@
 import mongoose from "mongoose";
+import dotenv from "dotenv";
+import { fileURLToPath } from "url";
+import path from "path";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.join(__dirname, "../.env") });
 
 // Import your models here
 import User from "../models/user.model.js";
@@ -8,7 +15,7 @@ import Inventory from "../models/inventory.model.js";
 
 const seedData = async () => {
   try {
-    await mongoose.connect("mongodb://localhost:27017/kmp-pharmacy");
+    await mongoose.connect(process.env.MONGO);
 
     // Clear existing data
     await User.deleteMany({});

@@ -54,6 +54,17 @@ import EmployeeLeaveUpdateForm from "./pages/EmployeeManagement/EmployeeLeaveUpd
 import EmployeeSalaryManagement from "./pages/EmployeeManagement/EmployeeSalaryManagement";
 import EmployeeSalaryCreateForm from "./pages/EmployeeManagement/EmployeeSalaryCreateForm";
 import EmployeeSalaryUpdateForm from "./pages/EmployeeManagement/EmployeeSalaryUpdateForm";
+import ChatWidget from "./components/ai/ChatWidget";
+import { useLocation } from 'react-router-dom';
+
+const ADMIN_ROUTES = ['/admin', '/employee', '/driver', '/prescription-management', '/create-prescription', '/update-prescription', '/prescription-assign', '/inventory-management', '/create-inventory', '/update-inventory', '/supplier', '/promotion-management', '/create-promotion', '/update-promotion', '/feedback-management', '/delivery', '/task', '/user-management', '/user-table', '/orders', '/supply-request'];
+
+function ChatWidgetConditional() {
+  const { pathname } = useLocation();
+  const isAdmin = ADMIN_ROUTES.some(r => pathname.startsWith(r));
+  if (isAdmin) return null;
+  return <ChatWidget />;
+}
 
 export default function App() {
   return (
@@ -123,6 +134,7 @@ export default function App() {
       <Route path="/create-salary-employee" element={<EmployeeSalaryCreateForm />} />
       <Route path="/update-salary-employee/:id" element={<EmployeeSalaryUpdateForm />} />
     </Routes>
+    <ChatWidgetConditional />
   </Router>
   )
 }

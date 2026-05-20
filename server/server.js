@@ -18,13 +18,21 @@ import supplyRequestRouter from './routes/SupplyRequest.route.js'
 import notificationRouter from './routes/notififcation.route.js'
 import employeeLeaveRouter from './routes/employeeLeave.route.js'
 import employeeSalaryRouter from './routes/employeeSalary.route.js'
+import aiRouter from './routes/ai.route.js'
 
 const app = express()
 dbCon()
 
 const __dirname = path.resolve();
 
-app.use(express.json())
+app.use((req, res, next) => {
+  // Allow larger bodies for AI image endpoints only
+  if (req.path.startsWith('/api/ai')) {
+    express.json({ limit: '8mb' })(req, res, next);
+  } else {
+    express.json()(req, res, next);
+  }
+})
 app.use(cookieParser());
 app.use(cors({
   origin: 'http://localhost:5173',
@@ -48,6 +56,7 @@ app.use('/api/notification',notificationRouter);
 app.use('/api/supplyRequest', supplyRequestRouter);
 app.use('/api/employeeLeave', employeeLeaveRouter)
 app.use('/api/employeeSalary', employeeSalaryRouter)
+app.use('/api/ai', aiRouter)
 
 
 app.use(express.static(path.join(__dirname, '/client/dist')));

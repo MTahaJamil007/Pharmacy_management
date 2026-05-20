@@ -5,7 +5,7 @@ dotenv.config()
 
 const dbCon = async() => {
     try {
-        await mongoose.connect("mongodb://localhost:27017/kmp-pharmacy");
+        await mongoose.connect(process.env.MONGO);
         console.log('Connected to MongoDB');
     } catch (error) {
         console.log(error);
